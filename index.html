@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Penjana Minit Mesyuarat</title>
+<meta name="claude:search" content="Alat yang menukar transkrip mesyuarat kepada minit rasmi berformat Perkara bernombor, kehadiran dan Tindakan di kanan. Pengguna isi butiran mesyuarat, tampal transkrip, dan Claude menyusun minit dalam pratonton kertas A4 yang boleh disunting, disalin atau dimuat turun sebagai fail Word.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;800&family=Arimo:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#0b0b10,#e8f5ee);--em:#00a86b;--pk:light-dark(#ffd6e0,#3a1d26);--mut:light-dark(#5b6360,#9fb3a9);--ln:light-dark(#d9dedb,#1f3a2e);--fld:light-dark(#f6f8f7,#0a2118)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-weight:800;line-height:1.05;margin:0}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius:10px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button.go{background:var(--em);border-color:var(--em);color:#fff}
+button:disabled{opacity:.5;cursor:wait}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+input,textarea{font:16px/1.45 inherit;font-family:inherit;width:100%;padding:10px 12px;border:1px solid var(--ln);border-radius:8px;background:var(--fld);color:var(--ink)}
+label{font-size:14px;font-weight:700;display:block;margin:12px 0 4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--em);color:#fff;padding:22px 20px}
+header div{max-width:1240px;margin:auto}
+header h1{font-size:clamp(28px,5vw,44px)}
+header p{margin:6px 0 0;max-width:62ch}
+main{max-width:1240px;margin:auto;padding:20px 16px;display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:24px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.panel h2{font-size:20px;margin:18px 0 0}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.alt{margin-top:22px;padding:14px;border:2px dashed var(--em);border-radius:12px}.alt h2{margin-top:0}
+.hint{font-size:13px;color:var(--mut);margin:4px 0 0}
+#transkrip{min-height:220px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+#status{font-size:14px;margin-top:10px;color:var(--mut)}
+#status.err{color:#c0244a}
+.paperwrap{background:var(--pk);border-radius:14px;padding:18px;overflow:auto}
+.tb{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tb button{background:var(--bg)}
+</style>
+<header><div>
+<h1>Penjana minit mesyuarat</h1>
+<p>Tampal transkrip, isi butiran mesyuarat, dan dapatkan minit berformat Perkara bernombor dengan Tindakan di kanan, sedia untuk Word.</p>
+</div></header>
+
+<main>
+<section class="panel">
+<h2>Butiran mesyuarat</h2>
+<p class="hint">Sudah diisi siap dengan templat Senat BKT. Tukar yang berbeza sahaja; isian anda diingati pada peranti ini.</p>
+<div class="acts" style="margin-top:8px"><button id="reset" type="button">Set semula templat</button><button id="clear" type="button">Kosongkan semua</button></div>
+<label for="tajuk">Tajuk mesyuarat</label>
+<input id="tajuk" value="MINIT MESYUARAT SENAT BAHAGIAN KEMAHIRAN DAN TEKNIKAL MARA">
+<div class="row2">
+<div><label for="bil">Bil.</label><input id="bil" value="6/2026"></div>
+<div><label for="sesi">Sesi</label><input id="sesi" value="JULAI – DISEMBER 2026"></div>
+</div>
+<div class="row2">
+<div><label for="tarikh">Tarikh</label><input id="tarikh" value="17 Disember 2026 (Khamis)"></div>
+<div><label for="masa">Masa</label><input id="masa" value="2.00 – 5.00 petang"></div>
+</div>
+<label for="tempat">Tempat</label><input id="tempat" value="Bilik Mesyuarat Kaizen 3, Ibu Pejabat MARA">
+<label for="ruj">Teks pengepala halaman</label><input id="ruj" value="Minit Mesyuarat Senat BKT Bil. 6/2026">
+
+<h2>Kehadiran</h2>
+<p class="hint">Satu orang setiap baris: Nama - Jawatan. Untuk subkumpulan, tulis baris (Ahli Senat) sebagai label.</p>
+<label for="hadir">Hadir</label><textarea id="hadir" rows="8">(Ahli Senat)
+Ir. Nuriman Bin Yusop - Pengarah/Pengerusi
+Pn. Rosnani Binti Mohd Rosdi - TP I (Pengajian)
+Ts. Asmar Bin Suid - TP I (Perhubungan Luar dan Antarabangsa)
+Ts. Iswadi Bin Ahmad@Hasan - TP II (Penilaian dan Persijilan)
+Ir. Dr. Ghazali Bin Harun - TP II (Kurikulum)
+Ts. Yusnita Azira Binti Abdul Rahim - TP II (Penyelidikan dan Pembangunan)
+Pn. Zalina Binti Slamat - TP II (Pembangunan Pelajar)
+En. Mohd Irwan Bin Abu Bakar - TP II (Perolehan dan Selenggaraan Alatan)
+En. Muhamad Saidi Bin Mat Ali - TP II (Projek dan Senggaraan)
+En. Mohd Najib Bin Mohd Badri - TP II (Pembangunan Sistem Maklumat dan Media)
+En. Zaudin Bin Saad - TP II</textarea>
+<label for="xhadir">Tidak hadir dengan kebenaran</label><textarea id="xhadir" rows="2">En. Roslan Bin Abu Bakar</textarea>
+<label for="turut">Turut hadir</label><textarea id="turut" rows="8">(Pembentang)
+Nama - Jawatan / Institusi
+
+(Urusetia)
+Pn. Norhaslinda Binti Jamil (Penilaian)
+En. Kamarul Azman Bin Mohd Zain (Persijilan)
+En. Mohd Faizal Bin Rajab (Penilaian)
+Pn. Norhazani Binti Nawi (Penilaian)</textarea>
+
+<h2>Tandatangan</h2>
+<div class="row2">
+<div><label for="s1">Disemak oleh</label><textarea id="s1" rows="3">ROSNANI BINTI MOHD ROSDI
+Timbalan Pengarah I
+Bahagian Kemahiran dan Teknikal MARA</textarea></div>
+<div><label for="s2">Disahkan oleh</label><textarea id="s2" rows="3">Ir. NURIMAN BIN YUSOP
+Pengarah
+Bahagian Kemahiran dan Teknikal MARA</textarea></div>
+</div>
+<label for="logo">Logo (pilihan)</label><input id="logo" type="file" accept="image/png,image/jpeg">
+
+<h2>Transkrip</h2>
+<p class="hint">Tampal transkrip penuh (Teams, Otter, rakaman ditaip). Boleh juga muat naik fail .txt.</p>
+<textarea id="transkrip" placeholder="Pengerusi: Assalamualaikum, terima kasih semua hadir..."></textarea>
+<input id="txtfile" type="file" accept=".txt,.vtt,.srt,text/plain" style="margin-top:8px">
+<div class="acts"><button class="go" id="jana">Jana minit (AI terus)</button></div>
+<div id="status" role="status"></div>
+<div class="alt">
+<h2>Tiada akaun Claude?</h2>
+<p class="hint">1. Tekan Salin prompt. 2. Tampal dalam ChatGPT, Gemini atau Claude dan hantar. 3. Salin seluruh jawapan dan tampal di bawah. 4. Tekan Guna jawapan.</p>
+<div class="acts" style="margin-top:8px"><button id="salinp" type="button">Salin prompt</button></div>
+<label for="jawapan">Tampal jawapan AI di sini</label>
+<textarea id="jawapan" rows="5" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder='{"perkara":[ ... ]}'></textarea>
+<div class="acts" style="margin-top:8px"><button class="go" id="guna" type="button">Guna jawapan</button></div>
+</div>
+</section>
+
+<section>
+<div class="tb">
+<button id="salin">Salin untuk Word</button>
+<button id="muat">Muat turun Word</button>
+<span class="hint" style="align-self:center">Klik pada teks dalam kertas untuk sunting terus.</span>
+</div>
+<div class="paperwrap"><div id="kertas"></div></div>
+</section>
+</main>
+
+<style>
+#kertas{background:#fff;color:#000;font:11pt/1.4 Arimo,Arial,sans-serif;max-width:794px;margin:auto;padding:56px 64px;box-shadow:0 2px 14px #0002}
+@media(max-width:600px){#kertas{padding:24px 18px}}
+#kertas .kop{text-align:center}
+#kertas .kop img{max-height:90px}
+#kertas .kop .org{margin:6px 0 0}
+#kertas hr{border:0;border-top:1px solid #000;margin:8px 0 22px}
+#kertas h3{font-size:11pt;text-align:center;margin:0 0 16px;line-height:1.35}
+#kertas .meta{margin:0 auto 18px;border-collapse:collapse}
+#kertas .meta td{padding:1px 10px}
+#kertas .gl{font-weight:700;margin:18px 0 6px}
+#kertas .sg{text-decoration:underline;margin:8px 0 2px}
+#kertas table.att{border-collapse:collapse;width:100%}
+#kertas table.att td{padding:0 4px;vertical-align:top}
+#kertas .ph{display:flex;justify-content:space-between;font-size:8pt;font-style:italic;border-bottom:1px dotted #000;margin-top:34px;padding-bottom:2px}
+#kertas .pk{font-weight:700;border-bottom:1px dotted #000;padding:6px 0 4px;margin-bottom:14px}
+#kertas .it{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;margin:0 0 10px;text-align:justify}
+#kertas .tin{text-align:right;font-weight:700;margin:4px 0 18px}
+#kertas .sign{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:40px}
+#kertas .sign .dot{margin-top:50px}
+#kertas .sign b{display:block}
+#kertas [contenteditable]:focus{outline:2px dashed #00a86b}
+.kosong{color:#888;text-align:center;padding:60px 0}
+</style>
+
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let data=null, logo='';
+const st=(m,err)=>{$('status').textContent=m;$('status').className=err?'err':''};
+
+$('logo').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{logo=r.result;render()};r.readAsDataURL(f)});
+$('txtfile').addEventListener('change',async e=>{const f=e.target.files[0];if(f){$('transkrip').value=await f.text();st('Transkrip dimuatkan: '+f.name)}});
+
+function attList(txt){
+  let html='',n=0,open=false;
+  for(const raw of txt.split('\n')){
+    const l=raw.trim(); if(!l) continue;
+    if(/^\(.*\)$/.test(l)){ if(open)html+='</table>'; html+=`<div class="sg">${esc(l)}</div><table class="att">`; open=true; n=0; continue }
+    if(!open){html+='<table class="att">';open=true}
+    const [nm,...rest]=l.replace(/^\d+[.)]\s*/,'').split(/\s+-\s+/);
+    html+=`<tr><td style="width:2em">${++n}.</td><td>${esc(nm)}</td><td>${rest.length?'- '+esc(rest.join(' - ')):''}</td></tr>`;
+  }
+  return open?html+'</table>':html;
+}
+
+function nodes(list,prefix,depth){
+  return (list||[]).map((nd,i)=>{
+    const no=prefix+'.'+(i+1);
+    const pad=depth*2.2;
+    let h=`<div class="it" style="margin-left:${pad}em"><span>${no}</span><div contenteditable>${esc(nd.teks)}</div></div>`;
+    h+=nodes(nd.sub,no,depth+1);
+    if(nd.tindakan) h+=`<div class="tin" contenteditable>Tindakan: ${esc(nd.tindakan)}</div>`;
+    return h;
+  }).join('');
+}
+
+function render(){
+  const v=id=>$(id).value.trim();
+  const ruj=v('ruj')||('Minit Mesyuarat'+(v('bil')?' Bil. '+v('bil'):''));
+  let h=`<div class="kop">${logo?`<img src="${logo}" alt="Logo">`:''}<p class="org">Majlis Amanah Rakyat<br>(MARA)</p></div><hr>
+  <h3 contenteditable>${esc(v('tajuk'))}${v('bil')?'<br>BIL. '+esc(v('bil')):''}${v('sesi')?'<br>SESI '+esc(v('sesi')):''}</h3>
+  <table class="meta"><tr><td>Tarikh</td><td>:</td><td>${esc(v('tarikh'))}</td></tr><tr><td>Masa</td><td>:</td><td>${esc(v('masa'))}</td></tr><tr><td>Tempat</td><td>:</td><td>${esc(v('tempat'))}</td></tr></table>`;
+  if(v('hadir')) h+=`<div class="gl">Hadir :</div>${attList(v('hadir'))}`;
+  if(v('xhadir')) h+=`<div class="gl">Tidak Hadir dengan kebenaran</div>${attList(v('xhadir'))}`;
+  if(v('turut')) h+=`<div class="gl">Turut Hadir:</div>${attList(v('turut'))}`;
+  if(!data){h+='<div class="kosong">Minit akan muncul di sini selepas anda tekan Jana minit.</div>'}
+  else data.perkara.forEach((p,i)=>{
+    h+=`<div class="ph"><span>SULIT</span><span>${esc(ruj)}</span></div>`;
+    h+=`<div class="pk" contenteditable>PERKARA ${i+1} : ${esc((p.tajuk||'').toUpperCase())}</div>`;
+    h+=nodes(p.perenggan,String(i+1),0);
+    if(p.tindakan) h+=`<div class="tin" contenteditable>Tindakan: ${esc(p.tindakan)}</div>`;
+  });
+  const sig=(lbl,txt)=>{const [a,...b]=txt.split('\n');return `<div><div>${lbl}</div><div class="dot">.............................................</div><b>${esc(a)}</b>${b.map(esc).join('<br>')}</div>`};
+  if(data) h+=`<div class="sign">${sig('Disemak oleh,',v('s1'))}${sig('Disahkan oleh,',v('s2'))}</div>`;
+  $('kertas').innerHTML=h;
+}
+document.querySelectorAll('main input:not([type=file]),main textarea:not(#transkrip)').forEach(e=>e.addEventListener('input',render));
+
+const PROMPT=t=>`Anda setiausaha mesyuarat rasmi kerajaan Malaysia (MARA). Tukar transkrip di bawah kepada minit mesyuarat rasmi dalam Bahasa Melayu baku, gaya minit Senat BKT MARA.
+
+Peraturan gaya:
+- Ayat orang ketiga, laporan: "Mesyuarat dimaklumkan bahawa...", "Mesyuarat Senat mengambil maklum...", "Pengerusi menegaskan bahawa...", "Mesyuarat Senat bersetuju dan meluluskan...".
+- Buang perbualan sampingan, ulangan, salam, gurauan. Kekalkan fakta, angka, nama program, tarikh, keputusan dan syarat dengan tepat. Jangan reka maklumat yang tiada dalam transkrip.
+- Perkara 1 biasanya "Ucapan Pengerusi"; Perkara terakhir "Penutup" (ucapan terima kasih dan "Mesyuarat ditangguhkan pada pukul ..." jika masa disebut).
+- Setiap Perkara mengandungi perenggan bernombor. Gunakan sub jika satu perkara ada beberapa butiran (mis. 3.1 > 3.1.1 > 3.1.1.1). Perenggan terakhir sesuatu isu menyatakan keputusan mesyuarat.
+- "tindakan" ialah pihak yang bertanggungjawab (mis. "Pengarah TVETMARA", "Cawangan Pengajian (Kurikulum)") atau "Makluman" jika untuk makluman sahaja. Letak tindakan pada nod isu (bukan setiap perenggan), atau pada peringkat perkara jika satu tindakan untuk seluruh perkara.
+- Jangan tulis nombor dalam teks; sistem menomborkan sendiri.
+
+Transkrip mungkin TIADA label penutur. Kenal pasti penutur daripada konteks:
+- Orang yang mempengerusikan, memberi keputusan ("saya luluskan", "setuju", "ok, seterusnya") ialah Pengerusi.
+- Ayat "dipersilakan Encik X", "terima kasih Puan Y" menandakan penutur seterusnya / sebelumnya.
+- Pembentang ialah orang yang membaca data institusi atau cawangannya selepas dijemput.
+- Guna senarai kehadiran di bawah untuk padankan nama dan jawatan.
+- Jika penutur tidak dapat dipastikan, JANGAN teka nama; tulis dalam bentuk umum: "Mesyuarat dimaklumkan bahawa...", "Ahli mesyuarat mencadangkan...", "Mesyuarat berpandangan...".
+- Abaikan bahagian rehat dan bunyi/perbualan selepas mesyuarat ditangguhkan.
+
+SENARAI KEHADIRAN (untuk rujukan nama):
+${$('hadir').value}
+${$('turut').value}
+
+Pulangkan JSON SAHAJA dengan bentuk:
+{"perkara":[{"tajuk":"Ucapan Pengerusi","perenggan":[{"teks":"...","sub":[{"teks":"...","sub":[],"tindakan":""}],"tindakan":""}],"tindakan":"Pengarah TVETMARA"}]}
+
+TRANSKRIP:
+"""
+${t}
+"""`;
+
+let sample=null;
+const NOAI='AI terus hanya berfungsi jika anda log masuk claude.ai dan buka pautan dalam Chrome/Safari. Atau guna kotak "Tiada akaun Claude?" di bawah.';
+(async()=>{sample=await window.claude?.use?.('sample')})();
+
+$('jana').addEventListener('click',async()=>{
+  const t=$('transkrip').value.trim();
+  if(!t){st('Tampal transkrip dahulu.',true);return}
+  if(!sample){sample=await window.claude?.use?.('sample')}
+  if(!sample){st(NOAI,true);$('salinp').focus();return}
+  $('jana').disabled=true; st('Menyusun minit… transkrip panjang mungkin ambil 1–2 minit.');
+  try{
+    const r=await sample.json(PROMPT(t),{modelTier:'complex'});
+    if(!r||!Array.isArray(r.perkara)) throw {message:'Format jawapan tidak dijangka. Cuba lagi.'};
+    data=r; render(); st('Siap. Semak dan sunting terus dalam kertas sebelum muat turun.');
+  }catch(e){st(e.code==='rate_limited'?'Had penggunaan dicapai. Cuba sebentar lagi.':e.code==='not_granted'?NOAI:'Ralat: '+(e.message||e),true)}
+  finally{$('jana').disabled=false}
+});
+
+$('salinp').addEventListener('click',async()=>{
+  const t=$('transkrip').value.trim();
+  if(!t){st('Tampal transkrip dahulu.',true);return}
+  try{await navigator.clipboard.writeText(PROMPT(t));st('Prompt disalin. Tampal dalam ChatGPT/Gemini/Claude.')}catch{st('Gagal menyalin. Cuba lagi.',true)}
+});
+function parseLoose(x){
+  try{return JSON.parse(x)}catch{}
+  x=x.replace(/[\u201C\u201D\u201E\u201F\u2033\u00AB\u00BB]/g,'"').replace(/[\u2018\u2019]/g,"'").replace(/\u00A0/g,' ');
+  try{return JSON.parse(x)}catch{}
+  // baiki petik dalam teks: petik yang bukan struktur JSON di-escape
+  let o='',inS=false;
+  for(let i=0;i<x.length;i++){
+    const c=x[i];
+    if(inS&&c==='\\'){o+=c+(x[i+1]??'');i++;continue}
+    if(c==='"'){
+      if(!inS){inS=true;o+=c;continue}
+      const nx=x.slice(i+1).match(/^\s*(.)/)?.[1];
+      if(!nx||/[:,}\]]/.test(nx)){inS=false;o+=c}else o+='\\"';
+      continue}
+    if(inS&&c==='\n'){o+='\\n';continue}
+    o+=c}
+  o=o.replace(/,\s*([}\]])/g,'$1');
+  return JSON.parse(o);
+}
+$('guna').addEventListener('click',()=>{
+  const raw=$('jawapan').value.trim();
+  const a=raw.indexOf('{'),b=raw.lastIndexOf('}');
+  try{const r=parseLoose(raw.slice(a,b+1));if(!Array.isArray(r.perkara))throw 0;data=r;render();st('Siap. Semak dan sunting terus dalam kertas.');$('kertas').scrollIntoView({behavior:'smooth'})}
+  catch{st('Jawapan tidak dapat dibaca. Pastikan anda salin SELURUH jawapan AI (bermula dengan { ).',true)}
+});
+const F=['tajuk','bil','sesi','tarikh','masa','tempat','ruj','hadir','xhadir','turut','s1','s2'];
+const DEF={};F.forEach(i=>DEF[i]=$(i).value);
+try{const sv=JSON.parse(localStorage.getItem('minit-butiran')||'null');if(sv)F.forEach(i=>{if(typeof sv[i]==='string')$(i).value=sv[i]})}catch{}
+const save=()=>{try{const o={};F.forEach(i=>o[i]=$(i).value);localStorage.setItem('minit-butiran',JSON.stringify(o))}catch{}};
+F.forEach(i=>$(i).addEventListener('input',save));
+$('reset').addEventListener('click',()=>{F.forEach(i=>$(i).value=DEF[i]);save();render();st('Templat Senat BKT dipulihkan.')});
+$('clear').addEventListener('click',()=>{F.forEach(i=>$(i).value='');save();render();st('Semua butiran dikosongkan.')});
+$('salin').addEventListener('click',async()=>{
+  try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([wordHTML()],{type:'text/html'}),'text/plain':new Blob([$('kertas').innerText],{type:'text/plain'})})]);st('Disalin dengan format. Buka Word / Google Docs dan tampal (Ctrl+V atau tekan lama > Tampal).')}
+  catch{try{await navigator.clipboard.writeText($('kertas').innerText);st('Disalin sebagai teks.')}catch{st('Gagal menyalin.',true)}}
+});
+
+function wordHTML(){
+  const css=`body{font-family:Arial;font-size:11pt}h3{text-align:center;font-size:11pt}.kop{text-align:center}.it{margin-bottom:8pt;text-align:justify}.tin{text-align:right;font-weight:bold}.pk{font-weight:bold;border-bottom:1px dotted #000}.ph{display:none}.gl{font-weight:bold;margin-top:12pt}.sg{text-decoration:underline}td{vertical-align:top;padding:0 4pt}.sign td{width:50%}`;
+  const clone=$('kertas').cloneNode(true);
+  clone.querySelectorAll('.it').forEach(d=>{const [n,tx]=d.children;const tb=document.createElement('table');tb.style.marginLeft=d.style.marginLeft;tb.innerHTML=`<tr><td style="width:5em">${n.innerHTML}</td><td style="text-align:justify">${tx.innerHTML}</td></tr>`;d.replaceWith(tb)});
+  const sg=clone.querySelector('.sign');if(sg){const tb=document.createElement('table');tb.className='sign';tb.style.width='100%';tb.innerHTML='<tr>'+[...sg.children].map(c=>`<td>${c.innerHTML}</td>`).join('')+'</tr>';sg.replaceWith(tb)}
+  clone.querySelectorAll('[contenteditable]').forEach(e=>e.removeAttribute('contenteditable'));
+  return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>@page{size:A4;margin:2.2cm}${css}</style></head><body>${clone.innerHTML}</body></html>`;
+}
+$('muat').addEventListener('click',async()=>{
+  const dl=await window.claude?.use?.('downloads');
+  const doc=wordHTML();
+  const nm='Minit '+($('bil').value.trim()||'mesyuarat').replace(/[^\w\- ]/g,'-')+'.doc';
+  if(!dl){
+    const u=URL.createObjectURL(new Blob(['\ufeff'+doc],{type:'application/msword'}));
+    const a=document.createElement('a');a.href=u;a.download=nm;document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(u),4000);
+    st('Fail Word sedang dimuat turun. Jika tiada fail muncul, guna butang Salin untuk Word.');return}
+  try{await dl.save({filename:nm,data:new Blob(['\ufeff'+doc],{type:'application/msword'})});st('Fail Word disimpan.')}
+  catch(e){st('Muat turun dibatalkan.',true)}
+});
+
+render();
+}
+</script>
+</body>
+</html>
