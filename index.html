@@ -101,9 +101,9 @@ Bahagian Kemahiran dan Teknikal MARA</textarea></div>
 <label for="logo">Logo (pilihan)</label><input id="logo" type="file" accept="image/png,image/jpeg">
 
 <h2>Transkrip</h2>
-<p class="hint">Tampal transkrip penuh (Teams, Otter, rakaman ditaip). Boleh juga muat naik fail .txt.</p>
+<p class="hint">Tampal transkrip penuh (Teams, Otter, rakaman ditaip). Boleh juga muat naik fail .txt, .docx (Word) atau .pdf.</p>
 <textarea id="transkrip" placeholder="Pengerusi: Assalamualaikum, terima kasih semua hadir..."></textarea>
-<input id="txtfile" type="file" accept=".txt,.vtt,.srt,text/plain" style="margin-top:8px">
+<input id="txtfile" type="file" accept=".txt,.vtt,.srt,.docx,.pdf,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="margin-top:8px">
 <div class="acts"><button class="go" id="jana">Jana minit (AI terus)</button></div>
 <div id="status" role="status"></div>
 <div class="alt">
@@ -161,7 +161,39 @@ let data=null, logo='';
 const st=(m,err)=>{$('status').textContent=m;$('status').className=err?'err':''};
 
 $('logo').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{logo=r.result;render()};r.readAsDataURL(f)});
-$('txtfile').addEventListener('change',async e=>{const f=e.target.files[0];if(f){$('transkrip').value=await f.text();st('Transkrip dimuatkan: '+f.name)}});
+const lib=(src,g)=>window[g]?Promise.resolve(window[g]):new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=src;sc.onload=()=>ok(window[g]);sc.onerror=()=>no(new Error('Gagal memuatkan pembaca fail. Semak internet.'));document.head.append(sc)});
+async function readFile(f){
+  const n=f.name.toLowerCase();
+  if(n.endsWith('.docx')){
+    const m=await lib('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js','mammoth');
+    return (await m.extractRawText({arrayBuffer:await f.arrayBuffer()})).value;
+  }
+  if(n.endsWith('.pdf')){
+    const P=await lib('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js','pdfjsLib');
+    P.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    const doc=await P.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;
+    let out=[];
+    for(let i=1;i<=doc.numPages;i++){
+      st('Membaca PDF halaman '+i+' / '+doc.numPages+'…');
+      const c=await (await doc.getPage(i)).getTextContent();
+      let line='',lastY=null,txt='';
+      for(const it of c.items){const y=it.transform[5];if(lastY!==null&&Math.abs(y-lastY)>2){txt+=line.trim()+'\n';line=''}line+=it.str+(it.hasEOL?' ':'');lastY=y}
+      out.push(txt+line.trim());
+    }
+    const all=out.join('\n\n').trim();
+    if(all.length<20*doc.numPages) throw new Error('PDF ini kelihatan seperti imbasan (gambar), tiada teks boleh dibaca. Guna PDF asal atau fail Word.');
+    return all;
+  }
+  if(n.endsWith('.doc')) throw new Error('Format .doc lama tidak disokong. Buka dalam Word dan Save As .docx.');
+  return await f.text();
+}
+$('txtfile').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;
+  st('Membaca '+f.name+'…');
+  try{const t=(await readFile(f)).replace(/\n{3,}/g,'\n\n').trim();$('transkrip').value=t;st('Transkrip dimuatkan: '+f.name+' ('+t.split(/\s+/).length.toLocaleString()+' perkataan).')}
+  catch(err){st(err.message||'Gagal membaca fail.',true)}
+  finally{e.target.value=''}
+});
 
 function attList(txt){
   let html='',n=0,open=false;
