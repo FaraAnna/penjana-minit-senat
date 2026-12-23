@@ -28,6 +28,7 @@ header{background:var(--em);color:#fff;padding:22px 20px}
 header div{max-width:1240px;margin:auto}
 header h1{font-size:clamp(28px,5vw,44px)}
 header p{margin:6px 0 0;max-width:62ch}
+#kePortal{display:inline-flex;align-items:center;min-height:44px;margin-bottom:12px;padding:0 16px;border:2px solid #fff;border-radius:10px;color:#fff;font-weight:700;text-decoration:none}#kePortal[hidden]{display:none}#kePortal:hover{background:#0003}#kePortal:focus-visible{outline:3px solid #fff;outline-offset:2px}
 main{max-width:1240px;margin:auto;padding:20px 16px;display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:24px}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
 .panel h2{font-size:20px;margin:18px 0 0}
@@ -43,6 +44,7 @@ main{max-width:1240px;margin:auto;padding:20px 16px;display:grid;grid-template-c
 .tb button{background:var(--bg)}
 </style>
 <header><div>
+<a id="kePortal" hidden>← Kembali ke portal</a>
 <h1>Penjana minit Mesyuarat Senat</h1>
 <p>Khas untuk Mesyuarat Senat BKT sahaja. Tampal transkrip, isi butiran mesyuarat, dan dapatkan minit berformat Perkara bernombor dengan Tindakan di kanan, sedia untuk Word.</p>
 </div></header>
@@ -415,5 +417,10 @@ $('muat').addEventListener('click',async()=>{
 render();
 }
 </script>
+<script>{const P='/BKT-SMART-OFFICE/',b=document.getElementById('kePortal');
+// Butang hanya muncul jika portal hidup pada laman yang sama
+if(location.hostname==='faraanna.github.io')fetch(P,{method:'HEAD'}).then(r=>{if(r.ok){b.href=P;b.hidden=false}}).catch(()=>{});
+b.onclick=e=>{if(document.getElementById('transkrip').value.trim()&&!confirm('Transkrip dan minit yang belum dimuat turun akan hilang. Kembali ke portal?'))e.preventDefault()};
+}</script>
 </body>
 </html>
